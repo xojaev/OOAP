@@ -1,8 +1,10 @@
+using System.Collections.Concurrent;
+
 namespace FootballTransfers;
 
 public class InMemoryTransferRepository : TransferRepository
 {
-    private readonly Dictionary<Guid, Transfer> transfers = new();
+    private readonly ConcurrentDictionary<Guid, Transfer> transfers = new();
 
     public bool Save(Transfer transfer)
     {

@@ -5,13 +5,20 @@ namespace FootballTransfers;
 public class Transfer
 {
     public Guid Id { get; }
-    public Player Player { get; }
-    public Club? SellingClub { get; }
-    public Club BuyingClub { get; }
-    public decimal Price { get; }
-    public TransferStatus Status { get; private set; }
-    public TransferWindow Window { get; }
-    public DateTime Date { get; }
+    private readonly Player player;
+    public Player Player => player;
+    private readonly Club? sellingClub;
+    public Club? SellingClub => sellingClub;
+    private readonly Club buyingClub;
+    public Club BuyingClub => buyingClub;
+    private readonly decimal price;
+    public decimal Price => price;
+    private TransferStatus status;
+    public TransferStatus Status => status;
+    private readonly TransferWindow window;
+    public TransferWindow Window => window;
+    private readonly DateTime date;
+    public DateTime Date => date;
 
     public Transfer(Player player, Club? sellingClub, Club buyingClub, decimal price,
         DateTime date, TransferWindow window)
@@ -26,13 +33,13 @@ public class Transfer
         if (price < 0) throw new ArgumentOutOfRangeException(nameof(price));
 
         Id = id;
-        Player = player ?? throw new ArgumentNullException(nameof(player));
-        SellingClub = sellingClub;
-        BuyingClub = buyingClub ?? throw new ArgumentNullException(nameof(buyingClub));
-        Price = price;
-        Status = status;
-        Window = window ?? throw new ArgumentNullException(nameof(window));
-        Date = date;
+        this.player = player ?? throw new ArgumentNullException(nameof(player));
+        this.sellingClub = sellingClub;
+        this.buyingClub = buyingClub ?? throw new ArgumentNullException(nameof(buyingClub));
+        this.price = price;
+        this.status = status;
+        this.window = window ?? throw new ArgumentNullException(nameof(window));
+        this.date = date;
     }
 
     public bool SetStatus(TransferStatus status)
@@ -40,7 +47,7 @@ public class Transfer
         if (Status != TransferStatus.PendingApproval || status == TransferStatus.PendingApproval)
             return false;
 
-        Status = status;
+        this.status = status;
         return true;
     }
 }

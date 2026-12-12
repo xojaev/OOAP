@@ -2,15 +2,17 @@ namespace FootballTransfers;
 
 public class Contract
 {
-    public string Status { get; }
-    public DateTime ContractUntil { get; }
+    private readonly string status;
+    public string Status => status;
+    private readonly DateTime contractUntil;
+    public DateTime ContractUntil => contractUntil;
 
     public Contract(string status, DateTime contractUntil)
     {
         if (string.IsNullOrWhiteSpace(status)) throw new ArgumentException("Status is required.", nameof(status));
 
-        Status = status;
-        ContractUntil = contractUntil;
+        this.status = status;
+        this.contractUntil = contractUntil;
     }
 
     public bool CheckValidity(DateTime date) =>

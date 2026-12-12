@@ -3,29 +3,31 @@ namespace FootballTransfers;
 public class TransferService
 {
     private readonly TransferRepository repository;
+    private readonly DemoData data;
 
-    public TransferService(TransferRepository repository)
+    public TransferService(TransferRepository repository, DemoData data)
     {
-        this.repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        this.repository = repository;
+        this.data = data;
     }
 
-    public TransferStatus ProcessTransfer(ClubRepresentative representative, Player player,
-        decimal price, DateTime date, TransferWindow window, Regulator regulator)
+    public TransferStatus ProcessTransfer(TransferRequest request)
     {
-        ArgumentNullException.ThrowIfNull(representative);
-        ArgumentNullException.ThrowIfNull(player);
-        ArgumentNullException.ThrowIfNull(window);
-        ArgumentNullException.ThrowIfNull(regulator);
+        ArgumentNullException.ThrowIfNull(request);
 
+        var representative = data.FindRepresentative(request.RepresentativeId)
+            ?? throw new KeyNotFoundException("Representative not found.");
+        var player = data.FindPlayer(request.PlayerId)
+            ?? throw new KeyNotFoundException("Player not found.");
         var sellingClub = player.CurrentClub;
         var buyingClub = representative.Club;
-        var transfer = new Transfer(player, sellingClub, buyingClub, price, date, window);
+        var transfer = new Transfer(player, sellingClub, buyingClub, request.Price, request.Date, data.Window);
 
-        bool valid = window.IsOpen(date)
+        bool valid = data.Window.IsOpen(request.Date)
             && (sellingClub is null || sellingClub.Id != buyingClub.Id)
-            && player.HasAcceptedTerms(transfer)
-            && (sellingClub is null || player.CurrentContract is null
-                || player.CurrentContract.CheckValidity(date))
+            && player.HasAcceptedTerms
+            && (sellingClub is null || player.CurrentContract is null ||
+                player.CurrentContract.CheckValidity(request.Date))
             && (sellingClub is null || sellingClub.ConfirmRelease(transfer))
             && buyingClub.ConfirmOffer(transfer);
 
@@ -35,7 +37,7 @@ public class TransferService
             return transfer.Status;
         }
 
-        transfer.SetStatus(regulator.Register(transfer));
+        transfer.SetStatus(data.Regulator.Register(transfer));
         if (transfer.Status == TransferStatus.Registered && !repository.Save(transfer))
             throw new InvalidOperationException("Registered transfer was not saved.");
 

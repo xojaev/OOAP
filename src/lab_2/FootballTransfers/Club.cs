@@ -5,8 +5,10 @@ namespace FootballTransfers;
 public class Club
 {
     public Guid Id { get; }
-    public string Name { get; }
-    public string Country { get; }
+    private readonly string name;
+    public string Name => name;
+    private readonly string country;
+    public string Country => country;
     public bool AllowsRelease { get; }
     public bool AllowsOffer { get; }
 
@@ -21,8 +23,8 @@ public class Club
         if (string.IsNullOrWhiteSpace(country)) throw new ArgumentException("Country is required.", nameof(country));
 
         Id = id;
-        Name = name;
-        Country = country;
+        this.name = name;
+        this.country = country;
         AllowsRelease = allowsRelease;
         AllowsOffer = allowsOffer;
     }

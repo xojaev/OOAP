@@ -5,8 +5,10 @@ namespace FootballTransfers;
 public class TransferWindow
 {
     public Guid Id { get; }
-    public DateTime StartDate { get; }
-    public DateTime EndDate { get; }
+    private readonly DateTime startDate;
+    public DateTime StartDate => startDate;
+    private readonly DateTime endDate;
+    public DateTime EndDate => endDate;
 
     public TransferWindow(DateTime startDate, DateTime endDate)
         : this(Guid.NewGuid(), startDate, endDate) { }
@@ -18,8 +20,8 @@ public class TransferWindow
         if (endDate < startDate) throw new ArgumentException("End date must not precede start date.", nameof(endDate));
 
         Id = id;
-        StartDate = startDate;
-        EndDate = endDate;
+        this.startDate = startDate;
+        this.endDate = endDate;
     }
 
     public bool IsOpen(DateTime date) => date >= StartDate && date <= EndDate;
